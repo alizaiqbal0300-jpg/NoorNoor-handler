@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noor Noor Stock</title>
+<meta name="theme-color" content="#f7f1ea">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Noor Noor">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f1ea;--card:#efe5da;--ink:#2a2623;--mute:#7a6e64;--gold:#8a6d4b;--tan:#d9c3a5;--line:#e0d3c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1a18;--card:#2a2522;--ink:#f1e8de;--mute:#b5a99d;--gold:#d3b88f;--tan:#6b5a47;--line:#3b342f}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Nunito,system-ui,sans-serif}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;margin:0}
+h3{font:700 17px Nunito,sans-serif;margin:0}
+header{text-align:center;padding:26px 16px 10px}
+h1{font-size:clamp(32px,9vw,48px);letter-spacing:.14em;line-height:1.1}
+.sub{letter-spacing:.5em;font-size:11px;color:var(--gold);font-weight:700}
+.wrap{max-width:820px;margin:0 auto;padding:0 18px}
+h2{font-size:28px;margin:30px 0 12px;color:var(--gold)}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+.meta{color:var(--mute);font-size:13px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+label{font-size:12px;font-weight:700;color:var(--mute);display:block;margin-bottom:2px}
+button{font:700 14px Nunito,sans-serif;border:0;padding:10px 18px;background:var(--ink);color:var(--bg);border-radius:999px;cursor:pointer}
+button.alt{background:transparent;color:var(--gold);text-decoration:underline;padding:8px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.item{display:grid;gap:10px;border-left:6px solid var(--tan)}
+.low{border-left-color:#d9a08f}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.acts select{width:auto}.sq{width:70px}.sp{width:96px}
+.szg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.sum b{display:block;font:700 22px Nunito,sans-serif}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+.modal[hidden],[hidden]{display:none}
+.modal .card{max-width:340px;text-align:center;padding:26px}
+.modal h2{margin:0 0 8px}
+footer{text-align:center;padding:30px 16px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>NOOR NOOR</h1><div class="sub">CLOTHING BRAND</div><p class="meta" id="sync" role="status"></p></header>
+
+<main class="wrap">
+
+<div id="app" hidden>
+<section><label for="q">Search your clothes</label><input id="q" type="search" placeholder="Try: khaadi, khaddar, lawn, green..."><p class="meta" id="cnt"></p><div id="list"></div></section>
+
+<section><h2>Add stock</h2><div class="card">
+<label for="n">Name</label><input id="n" placeholder="e.g. Green khaddar 3pc">
+<p class="meta" style="margin:10px 0 4px">How many pieces in each size? Leave empty if none.</p><div class="szg" id="sizes"></div>
+<div class="two"><div><label for="c">Cost per piece (Rs)</label><input id="c" type="number" min="0"></div><div><label for="p">Selling price (Rs)</label><input id="p" type="number" min="0"></div></div>
+<p><label style="display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)"><input id="rec" type="checkbox" checked style="width:auto"> Also record this as money spent on new stock</label></p>
+<button id="add">Add to stock</button><p class="meta" id="msg" role="status"></p></div></section>
+
+<section><h2>Money this month</h2><label for="mo">Month</label><input id="mo" type="month" style="max-width:220px"><div class="sum" id="sum"></div></section>
+
+<section><h2>Money spent on new stock</h2><div class="card"><div class="two" style="margin-top:0"><div><label for="sa">Amount (Rs)</label><input id="sa" type="number" min="0"></div><div><label for="sn">Note</label><input id="sn" placeholder="e.g. Order from Karachi"></div></div><p><button id="sAdd">Save spending</button></p><div id="spend"></div></div></section>
+
+<section><h2>Recent sales</h2><div class="card" id="sales"></div></section>
+<section><h2>Finished clothes</h2><div class="card" id="fin"></div></section>
+<section><h2>Google Sheet sync</h2><div class="card" id="conn"></div></section>
+</div>
+</main>
+
+<div class="modal" id="pop" hidden><div class="card"><h2>Congratulations!</h2><p><b id="popT"></b> is sold out. It has been moved out of your stock.</p><button id="popB">Done</button></div></div>
+<footer>Noor Noor Clothing Brand &middot; Stock manager<br></footer>
+
+<script>
+var CFG=null,CONN=null,dirty=false,tm=null;
+var S={items:[],sales:[],spend:[]},K="nn1",SZ=["Free size","S","M","L","XL","XXL"],db=null,uid=null,armed=null;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function rs(v){return "Rs "+Math.round(v).toLocaleString("en-PK")}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function tot(i){var t=0;for(var k in i.s)t+=i.s[k];return t}
+function sum(a,f){return a.reduce(function(s,x){return s+f(x)},0)}
+function norm(s){s=String(s).toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/(.)\1+/g,"$1").replace(/\s+/g," ").trim();return s.replace(/khadar|khader|kadar/g,"khadi")}
+function lev(a,b){var m=[],i,j;for(i=0;i<=a.length;i++)m[i]=[i];for(j=1;j<=b.length;j++)m[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function hit(name,q){var n=norm(name),ts=n.split(" ");return norm(q).split(" ").filter(Boolean).every(function(t){return n.indexOf(t)>-1||(t.length>3&&ts.some(function(w){return lev(w,t)<=1}))})}
+function twice(t,id){if(armed!==id){armed=id;t.textContent="Tap again to confirm";return false}armed=null;return true}
+function find(a,id){return a.filter(function(x){return x.id===id})[0]}
+function pop(n){$("popT").textContent=n;$("pop").hidden=false}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}if(CONN){dirty=true;clearTimeout(tm);tm=setTimeout(push,700)}
+ if(db&&uid)db.collection("shops").doc(uid).set(JSON.parse(JSON.stringify(S))).catch(function(){$("sync").textContent="Could not sync. Check your internet."})}
+function fix(){S.items=S.items||[];S.sales=S.sales||[];S.spend=S.spend||[]}
+
+function render(){armed=null;fix();
+ var q=$("q").value,live=S.items.filter(function(i){return !i.fin}),fin=S.items.filter(function(i){return i.fin});
+ var res=live.filter(function(i){return hit(i.n,q)}).sort(function(a,b){return b.id-a.id});
+ $("cnt").textContent=q?res.length+" found":live.length+" in stock";
+ $("list").innerHTML=res.length?res.map(function(i){var ks=SZ.filter(function(z){return i.s[z]>0}),t=tot(i);
+  return '<div class="card item'+(t<=2?' low':'')+'"><div><h3>'+esc(i.n)+'</h3><div class="meta">Cost '+rs(i.c)+' &middot; Price '+rs(i.p)+' &middot; '+t+' left'+(t<=2?' (low)':'')+'</div><div class="chips">'+ks.map(function(z){return '<span class="chip">'+z+': '+i.s[z]+'</span>'}).join("")+'</div></div>'
+  +'<div class="acts"><select class="ss" aria-label="Size">'+ks.map(function(z){return '<option>'+z+'</option>'}).join("")+'</select><input class="sq" type="number" min="1" value="1" aria-label="Quantity sold"><input class="sp" type="number" value="'+i.p+'" aria-label="Selling price"><button data-a="sell" data-id="'+i.id+'">Sold</button><button class="alt" data-a="del" data-id="'+i.id+'">Remove</button></div></div>'}).join("")
+  :'<p class="meta">'+(live.length?"No clothes match that search.":"No stock yet. Add your first clothes below.")+(q&&fin.some(function(i){return hit(i.n,q)})?" Matching clothes are finished: "+fin.filter(function(i){return hit(i.n,q)}).map(function(i){return esc(i.n)}).join(", ")+".":"")+'</p>';
+ var m=$("mo").value||today().slice(0,7),ms=S.sales.filter(function(s){return s.d.slice(0,7)===m}),rev=sum(ms,function(s){return s.q*s.p}),pf=rev-sum(ms,function(s){return s.q*s.c}),sp=sum(S.spend.filter(function(s){return s.d.slice(0,7)===m}),function(s){return s.a});
+ $("sum").innerHTML=[["Sales",rs(rev)],["Profit",rs(pf)],["Spent on new stock",rs(sp)],["Sales minus spending",rs(rev-sp)],["Pieces sold",sum(ms,function(s){return s.q})]].map(function(x){return '<div class="card"><span class="meta">'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join("");
+ $("spend").innerHTML=S.spend.slice().reverse().slice(0,12).map(function(s){return '<div class="row"><span>'+esc(s.d)+' &middot; '+esc(s.t)+'</span><span>'+rs(s.a)+' <button class="alt" data-id="'+s.id+'">Delete</button></span></div>'}).join("")||'<p class="meta">Nothing saved yet.</p>';
+ $("sales").innerHTML=S.sales.slice().reverse().slice(0,10).map(function(s){return '<div class="row"><span>'+esc(s.d)+' &middot; '+esc(s.n)+' ('+esc(s.z)+') x'+s.q+'</span><span>'+rs(s.q*s.p)+' <button class="alt" data-id="'+s.id+'">Undo</button></span></div>'}).join("")||'<p class="meta">No sales yet.</p>';
+ $("fin").innerHTML=fin.map(function(i){return '<div class="row"><span>'+esc(i.n)+'</span><span class="meta">'+esc(i.fd||"")+'</span></div>'}).join("")||'<p class="meta">Nothing finished yet.</p>'}
+
+$("list").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;var id=+t.dataset.id,i=find(S.items,id);if(!i)return;
+ if(t.dataset.a==="del"){if(!twice(t,id))return;S.items=S.items.filter(function(x){return x.id!==id});save();render();return}
+ var p=t.parentNode,z=p.querySelector(".ss").value,q=Math.min(i.s[z]||0,Math.max(1,+p.querySelector(".sq").value||1));if(!z||!q)return;
+ i.s[z]-=q;if(!i.s[z])delete i.s[z];S.sales.push({id:Date.now(),i:i.id,n:i.n,z:z,q:q,c:i.c,p:+p.querySelector(".sp").value||0,d:today()});
+ if(!tot(i)){i.fin=true;i.fd=today();pop(i.n)}save();render()});
+$("sales").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;var s=find(S.sales,+t.dataset.id);if(!s)return;
+ var i=find(S.items,s.i);if(i){i.s[s.z]=(i.s[s.z]||0)+s.q;i.fin=false}else{var o={};o[s.z]=s.q;S.items.push({id:s.i,n:s.n,s:o,c:s.c,p:s.p,fin:false})}
+ S.sales=S.sales.filter(function(x){return x.id!==s.id});save();render()});
+$("spend").addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;var id=+t.dataset.id;if(!twice(t,id))return;S.spend=S.spend.filter(function(x){return x.id!==id});save();render()});
+$("add").addEventListener("click",function(){var n=$("n").value.trim(),s={},a=0,c=+$("c").value||0,p=+$("p").value||0;
+ document.querySelectorAll("#sizes input").forEach(function(x){var v=Math.floor(+x.value);if(v>0){s[x.dataset.z]=v;a+=v}});
+ if(!n||!a){$("msg").textContent="Enter a name and at least one quantity.";return}
+ var ex=S.items.filter(function(i){return norm(i.n)===norm(n)})[0];
+ if(ex){for(var k in s)ex.s[k]=(ex.s[k]||0)+s[k];ex.c=c||ex.c;ex.p=p||ex.p;ex.fin=false}else S.items.push({id:Date.now(),n:n,s:s,c:c,p:p,fin:false});
+ if($("rec").checked&&c*a>0)S.spend.push({id:Date.now()+1,a:c*a,t:"Stock: "+n,d:today()});
+ ["n","c","p"].forEach(function(i){$(i).value=""});document.querySelectorAll("#sizes input").forEach(function(x){x.value=""});
+ $("msg").textContent=(ex?"Added more of ":"Added ")+n+".";save();render()});
+$("sAdd").addEventListener("click",function(){var a=+$("sa").value;if(!(a>0))return;S.spend.push({id:Date.now(),a:a,t:$("sn").value.trim()||"New stock",d:today()});$("sa").value="";$("sn").value="";save();render()});
+$("q").addEventListener("input",render);$("mo").addEventListener("change",render);$("popB").addEventListener("click",function(){$("pop").hidden=true});
+$("sizes").innerHTML=SZ.map(function(z){return '<div><label>'+z+'</label><input type="number" min="0" data-z="'+z+'" aria-label="'+z+' quantity"></div>'}).join("");
+
+function authGo(mk){firebase.auth()[mk?"createUserWithEmailAndPassword":"signInWithEmailAndPassword"]($("em").value.trim(),$("pw").value).catch(function(x){$("am").textContent=x.message})}
+function boot(){try{var s=JSON.parse(localStorage.getItem(K));if(s&&s.items)S=s}catch(x){}fix();$("mo").value=today().slice(0,7);
+ if(CFG&&window.firebase){firebase.initializeApp(CFG);db=firebase.firestore();
+  $("login").onclick=function(){authGo(0)};$("signup").onclick=function(){authGo(1)};$("out").onclick=function(){firebase.auth().signOut()};
+  firebase.auth().onAuthStateChanged(function(u){if(u){uid=u.uid;$("auth").hidden=true;$("app").hidden=false;$("out").hidden=false;
+   db.collection("shops").doc(uid).onSnapshot(function(d){if(d.metadata.hasPendingWrites)return;if(d.exists){S=d.data();fix()}else save();$("sync").textContent="Synced on all your devices";render()})}
+   else{uid=null;$("auth").hidden=false;$("app").hidden=true;$("out").hidden=true}})}
+ else{$("app").hidden=false;$("sync").textContent="Saved on this device only"}
+ render()}
+function note(t){$("sync").textContent=t}
+function call(a,d){return fetch(CONN.u,{method:"POST",body:JSON.stringify({key:CONN.k,action:a,data:d})}).then(function(r){return r.json()})}
+function push(){if(!CONN)return;dirty=false;note("Saving to Google Sheet...");call("set",S).then(function(r){if(r.error)throw 0;note("Saved to Google Sheet")}).catch(function(){dirty=true;note("Could not save. Check internet, address and passcode.")})}
+function pull(){if(!CONN)return;call("get").then(function(r){if(r.error)throw 0;if(r.data){if(JSON.stringify(r.data)!==JSON.stringify(S)){S=r.data;fix();try{localStorage.setItem(K,JSON.stringify(S))}catch(x){}render()}note("Connected to Google Sheet")}else push()}).catch(function(){note("Could not reach Google Sheet. Check internet, address and passcode.")})}
+function tick(){if(dirty)push();else pull()}
+function connUI(){var c=$("conn");
+ if(CONN){var l=location.href.split("#")[0]+"#connect="+btoa(JSON.stringify(CONN));c.innerHTML='<p>Connected. To use another phone or laptop, open this setup link on it once. Send it only to yourself or your co-founder, because it contains your passcode.</p><input id="lnk" readonly value="'+esc(l)+'" aria-label="Setup link"><p class="acts"><button id="cp">Copy setup link</button><button class="alt" id="dc">Disconnect this device</button></p>';
+  $("lnk").onclick=function(){this.select()};$("cp").onclick=function(){$("lnk").select();try{navigator.clipboard.writeText(l)}catch(x){}};$("dc").onclick=function(){localStorage.removeItem("nnc");CONN=null;connUI();note("Saved on this device only")}}
+ else{c.innerHTML='<p class="meta">Paste the web app address and passcode from your Google Sheet setup.</p><label for="cu">Web app address</label><input id="cu" placeholder="https://script.google.com/macros/s/.../exec"><label for="ck" style="margin-top:8px">Passcode</label><input id="ck" type="password"><p><button id="cg">Connect</button></p>';
+  $("cg").onclick=function(){var u=$("cu").value.trim(),k=$("ck").value;if(!u||!k)return;CONN={u:u,k:k};try{localStorage.setItem("nnc",JSON.stringify(CONN))}catch(x){}connUI();pull()}}}
+function sheetInit(){var h=location.hash;if(h.indexOf("#connect=")===0){try{CONN=JSON.parse(atob(h.slice(9)));localStorage.setItem("nnc",JSON.stringify(CONN))}catch(x){}history.replaceState(null,"",location.pathname+location.search)}
+ if(!CONN){try{CONN=JSON.parse(localStorage.getItem("nnc"))}catch(x){}}
+ connUI();if(CONN)pull();setInterval(tick,20000);document.addEventListener("visibilitychange",function(){if(!document.hidden)tick()})}
+boot();sheetInit();
+</script>
+</body>
+</html>
